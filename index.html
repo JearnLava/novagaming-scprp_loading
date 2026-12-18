@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>SCP-RP</title>
+<style>
+/* ============ Farben / Jahreszeiten ============ */
+:root{--r:#d6372b;--r2:#ff5a47;--rg:214,55,43;--w:#f1f3f7;--d:rgba(241,243,247,.62);--bg:#07090c;--bgr:7,9,12}
+body.winter{--r:#5ec8ff;--r2:#9adfff;--rg:94,200,255;--w:#f2f8ff;--d:rgba(225,238,255,.68);--bg:#050b14;--bgr:5,11,20}
+body.halloween{--r:#ff7a12;--r2:#ffa04a;--rg:255,122,18;--w:#fff1e0;--d:rgba(255,230,200,.66);--bg:#0b0612;--bgr:11,6,18}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--w);font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+
+/* ============ Hintergrund: Bilder (leicht unscharf) ============ */
+#bgs{position:fixed;inset:0;overflow:hidden}
+.bgi{position:absolute;left:-4%;top:-4%;width:108%;height:108%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease;filter:blur(5px) brightness(.62) saturate(1.1);transform:scale(1.04)}
+.bgi.on{opacity:1;animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.2%,-.8%)}}
+/* Ersatz, solange keine Bilder da sind */
+#fallback{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 20% 15%,rgba(var(--rg),.20),transparent 55%),
+  radial-gradient(ellipse at 85% 85%,rgba(var(--rg),.12),transparent 55%),
+  linear-gradient(160deg,#0b0f15,#07090c 60%,#0a0d12);transition:opacity 1.8s}
+#shade{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(var(--bgr),.15) 0%,rgba(var(--bgr),.55) 65%,rgba(var(--bgr),.9) 100%)}
+#dust{position:fixed;inset:0;width:100%;height:100%}
+
+/* ============ Glas ============ */
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 1.2vh 4vh rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+
+/* ============ Mitte ============ */
+#c{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6vh}
+#title{font-size:9.5vh;font-weight:200;letter-spacing:.35em;padding-left:.35em;line-height:1;text-shadow:0 .6vh 3vh rgba(0,0,0,.55)}
+#title b{font-weight:600;color:var(--r)}
+#by{margin-top:1.8vh;font-size:1.9vh;letter-spacing:.55em;padding-left:.55em;color:var(--d);text-transform:uppercase}
+#by b{color:var(--w);font-weight:500}
+#srv{margin-top:1vh;font-size:1.4vh;letter-spacing:.3em;color:var(--r2);text-transform:uppercase;min-height:2vh}
+
+#pw{margin-top:9vh;width:62vh}
+#pct{font-size:11vh;font-weight:200;line-height:1;letter-spacing:-.02em;text-shadow:0 .6vh 3vh rgba(0,0,0,.55)}
+#pct small{font-size:3.6vh;color:var(--d);margin-left:.5vh;font-weight:300}
+#bar{position:relative;margin-top:2.2vh;height:2.6vh;border-radius:2vh;padding:.45vh;overflow:hidden}
+#fill{display:block;height:100%;width:0;border-radius:2vh;position:relative;background:linear-gradient(90deg,rgba(var(--rg),.55),rgba(var(--rg),.95));box-shadow:0 0 2.4vh rgba(var(--rg),.75),inset 0 .15vh 0 rgba(255,255,255,.45);transition:width .35s linear;min-width:2vh}
+#fill:after{content:"";position:absolute;left:0;right:0;top:0;height:50%;border-radius:2vh;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+#fill:before{content:"";position:absolute;top:0;bottom:0;width:6vh;right:0;border-radius:2vh;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55));animation:glint 2.4s ease-in-out infinite}
+@keyframes glint{0%,100%{opacity:.25}50%{opacity:1}}
+#stat{margin-top:2vh;font-size:1.5vh;letter-spacing:.28em;color:var(--w);text-transform:uppercase;min-height:2vh}
+#eta{margin-top:.8vh;font-size:1.25vh;letter-spacing:.2em;color:var(--d);text-transform:uppercase;min-height:1.8vh;opacity:0;transition:opacity .6s}
+#file{margin-top:.8vh;font-size:1.1vh;letter-spacing:.1em;color:rgba(241,243,247,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vh;margin-left:auto;margin-right:auto}
+
+/* ============ Chips in den Ecken ============ */
+.chip{position:fixed;top:3.4vh;padding:1.1vh 2vh;border-radius:1.4vh;font-size:1.25vh;letter-spacing:.2em;color:var(--d);text-transform:uppercase;line-height:1.8}
+.chip b{font-weight:500;color:var(--w);letter-spacing:.12em}
+#kl{left:3.4vh}#kr{right:3.4vh;text-align:right}
+
+/* ============ Hinweis unten ============ */
+#tipw{position:fixed;left:50%;bottom:4vh;width:74vw;max-width:110vh;margin-left:-37vw;transform:none;text-align:center;border-radius:2vh;padding:1.8vh 3vh}
+@media (min-width:1px){#tipw{left:50%;margin-left:0;transform:translateX(-50%)}}
+#tipl{font-size:1.2vh;letter-spacing:.5em;color:var(--r2);margin-bottom:.9vh;padding-left:.5em}
+#tip{font-size:2vh;font-weight:300;line-height:1.5;transition:opacity .6s}
+#disc{position:fixed;left:3.4vh;bottom:4.6vh;font-size:1.25vh;letter-spacing:.2em;color:var(--d);text-transform:uppercase;display:none}
+#disc b{color:var(--w);font-weight:500}
+
+/* Musik-Player */
+#mp{position:fixed;right:3.4vh;bottom:4vh;width:30vh;border-radius:2vh;padding:1.5vh 2vh;display:none}
+#mt{font-size:1.25vh;letter-spacing:.14em;color:var(--w);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#mt small{display:block;font-size:1.05vh;letter-spacing:.3em;color:var(--r2);margin-bottom:.5vh}
+#mc{display:flex;align-items:center;margin-top:1.2vh}
+.mb{width:3.6vh;height:3.6vh;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;margin-right:.9vh;flex:none;padding:0;transition:background .2s}
+.mb:hover{background:rgba(var(--rg),.35)}
+.mb svg{width:1.7vh;height:1.7vh;fill:var(--w)}
+#mv{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:.6vh;border-radius:1vh;background:rgba(255,255,255,.2);outline:none;margin-left:.6vh;cursor:pointer}
+#mv::-webkit-slider-thumb{-webkit-appearance:none;width:1.6vh;height:1.6vh;border-radius:50%;background:var(--w);box-shadow:0 0 1vh rgba(var(--rg),.8);border:0}
+/* Hinweis bei langen Downloads */
+#note{position:fixed;left:50%;top:13vh;width:66vh;transform:translateX(-50%);text-align:center;font-size:1.5vh;line-height:1.6;letter-spacing:.05em;padding:1.4vh 2.2vh;border-radius:1.6vh;opacity:0;transition:opacity .8s}
+@media (prefers-reduced-motion:reduce){.bgi.on,#fill:before{animation:none}}
+</style></head><body>
+<div id="bgs"><div id="fallback"></div><div class="bgi" id="b0"></div><div class="bgi" id="b1"></div></div>
+<div id="shade"></div><canvas id="dust"></canvas>
+
+<div class="chip glass" id="kl">Karte · <b id="kMap">-</b><br>Spieler · <b id="kPl">-</b></div>
+<div class="chip glass" id="kr">Uhrzeit · <b id="kClock">--:--</b><br>Modus · <b id="kGm">-</b></div>
+<div id="note" class="glass"></div>
+
+<div id="c">
+  <div id="title">SCP<b>-</b>RP</div>
+  <div id="by">by <b>NovaGaming</b></div>
+  <div id="srv"></div>
+  <div id="pw">
+    <div id="pct">0<small>%</small></div>
+    <div id="bar" class="glass"><i id="fill"></i></div>
+    <div id="stat">Initialisiere</div>
+    <div id="eta"></div>
+    <div id="file">&nbsp;</div>
+  </div>
+</div>
+
+<div id="tipw" class="glass"><div id="tipl">DIENSTHINWEIS</div><div id="tip"></div></div>
+<div id="disc"></div>
+<div id="mp" class="glass"><div id="mt"><small>MUSIK</small><span id="mtn">-</span></div><div id="mc"><button class="mb" id="mPlay" title="Play / Pause"><svg viewBox="0 0 24 24" id="mIcon"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button><button class="mb" id="mNext" title="Nächster Titel"><svg viewBox="0 0 24 24"><path d="M5 4l11 8-11 8zM17 4h3v16h-3z"/></svg></button><button class="mb" id="mMute" title="Stumm"><svg viewBox="0 0 24 24" id="mVol"><path d="M3 9v6h4l5 4V5L7 9zM15 8.5a5 5 0 010 7l1.4 1.4a7 7 0 000-9.8z"/></svg></button><input type="range" id="mv" min="0" max="100" value="30" title="Lautstärke"></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+
+/* ================= EINSTELLUNGEN ================= */
+var CFG={
+  title:'SCP-RP',          /* grosser Titel (der Bindestrich wird farbig) */
+  by:'NovaGaming',         /* "by ..." darunter */
+  discord:'',              /* z.B. 'discord.gg/deinlink' - leer = ausgeblendet */
+  /* Hintergrundbilder: Dateien neben diese index.html legen (z.B. Ordner bg/) und hier eintragen.
+     Empfehlung: JPG, 1920x1080, je unter ca. 500 KB. Ohne Bilder erscheint ein dunkler Farbverlauf. */
+  images:[ /* 'bg/1.jpg','bg/2.jpg','bg/3.jpg' */ ],
+  imageSeconds:3,          /* Sekunden pro Bild */
+  /* Musik: Dateien (MP3/OGG) neben diese index.html legen und eintragen. Leer = kein Player.
+     Beispiel: [ {title:'Ambient 1', src:'music/ambient1.mp3'}, {title:'Ambient 2', src:'music/ambient2.mp3'} ] */
+  music:[ {title:'Anton aus Tirol', src:'music/aut.mp3'}, {title:'Ab in den Süden', src:'music/aids.mp3'} ],
+  musicVolume:0.3          /* Startlautstaerke 0-1 (wird beim ersten Mal von GMods Musiklautstaerke uebernommen) */
+};
+(function(){var m=/[?&]img=([^&]+)/.exec(location.search);if(m)CFG.images=decodeURIComponent(m[1]).split(',');
+  var q=/[?&]music=([^&]+)/.exec(location.search);if(q)CFG.music=decodeURIComponent(q[1]).split(',').map(function(u,i){return{title:'Test '+(i+1),src:u};});})();
+
+/* Titel setzen */
+(function(){var t=CFG.title,i=t.indexOf('-');var h=$('title');h.textContent='';
+  if(i>0){h.appendChild(document.createTextNode(t.slice(0,i)));var b=document.createElement('b');b.textContent='-';h.appendChild(b);h.appendChild(document.createTextNode(t.slice(i+1)));}
+  else h.textContent=t;
+  $('by').getElementsByTagName('b')[0].textContent=CFG.by;document.title=t;
+  if(CFG.discord){var d=$('disc');d.style.display='block';d.textContent='Discord ';var b2=document.createElement('b');b2.textContent=CFG.discord;d.appendChild(b2);}
+})();
+
+/* ================= Jahreszeit ================= */
+var theme=(function(){
+  var m=/[?&]theme=(\w+)/.exec(location.search);if(m&&/^(winter|halloween|normal)$/.test(m[1]))return m[1];
+  var d=new Date(),mo=d.getMonth()+1,da=d.getDate();
+  if((mo===10&&da>=15)||(mo===11&&da<=2))return 'halloween';
+  if(mo===12||(mo===1&&da<=10))return 'winter';
+  return 'normal';
+})();
+if(theme!=='normal')document.body.className=theme;
+
+/* ================= Hintergrundbilder (Ueberblendung) ================= */
+(function(){
+  var imgs=[],ok=[];
+  for(var i=0;i<CFG.images.length;i++){(function(u){var im=new Image();im.onload=function(){ok.push(u);if(ok.length===1)start();};im.onerror=function(){};im.src=u;})(CFG.images[i]);}
+  var layers=[$('b0'),$('b1')],cur=0,idx=0;
+  function show(){
+    var u=ok[idx%ok.length];idx++;
+    var nxt=layers[1-cur];nxt.style.backgroundImage="url('"+u.replace(/'/g,"%27")+"')";
+    nxt.className='bgi on';layers[cur].className='bgi';cur=1-cur;
+  }
+  function start(){
+    $('fallback').style.opacity=0;
+    /* zufaellig starten */
+    idx=Math.floor(Math.random()*ok.length);show();
+    setInterval(function(){if(ok.length>1)show();},CFG.imageSeconds*1000);
+  }
+})();
+
+/* ================= Staub / Schnee / Glut ================= */
+var cv=$('dust'),cx=cv.getContext('2d'),W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rs();addEventListener('resize',rs);
+var N=theme==='winter'?120:theme==='halloween'?60:70;
+for(var i=0;i<N;i++)P.push({x:Math.random(),y:Math.random(),z:Math.random()*.9+.1,s:Math.random()*.0004+.0001});
+(function f(){
+  cx.clearRect(0,0,W,H);
+  for(var i=0;i<P.length;i++){var p=P[i];
+    if(theme==='winter'){p.y+=p.s*p.z*4;p.x+=Math.sin((p.y+i)*7)*.0004;if(p.y>1.02){p.y=-.02;p.x=Math.random();}
+      cx.globalAlpha=.3+.5*p.z;cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x*W,p.y*H,p.z*2.6,0,6.283);cx.fill();
+    }else if(theme==='halloween'){p.y-=p.s*p.z*2.2;p.x+=Math.sin((p.y+i)*8)*.0003;if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+      cx.globalAlpha=.25+.6*p.z*(.5+.5*Math.sin(p.y*40+i));cx.fillStyle=(i%3===0)?'#ffd27a':'#ff7a12';cx.beginPath();cx.arc(p.x*W,p.y*H,p.z*2.2,0,6.283);cx.fill();
+    }else{p.y-=p.s*p.z;p.x+=Math.sin((p.y+i)*9)*.00015;if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+      cx.globalAlpha=.1+.4*p.z*(.6+.4*Math.sin(p.y*30+i));cx.fillStyle=(i%9===0)?'#ff5a47':'#eceff3';
+      cx.beginPath();cx.arc(p.x*W,p.y*H,p.z*1.7,0,6.283);cx.fill();}
+  }
+  requestAnimationFrame(f);})();
+
+/* ================= Fortschritt ================= */
+var pct=0,shown=0,lastMove=Date.now();
+function setPct(p){p=Math.max(0,Math.min(100,p));if(p>pct){pct=p;lastMove=Date.now();}}
+setInterval(function(){
+  if(shown<pct)shown=Math.min(pct,shown+Math.max(.25,(pct-shown)*.07));
+  $('fill').style.width=shown+'%';
+  $('pct').innerHTML=Math.floor(shown)+'<small>%</small>';
+},50);
+setInterval(function(){var d=new Date();function z(n){return(n<10?'0':'')+n}$('kClock').textContent=z(d.getHours())+':'+z(d.getMinutes());},1000);
+setInterval(function(){
+  var stuck=(Date.now()-lastMove)>25000&&pct<97;
+  $('note').textContent='Große Inhalte (z. B. die Map) werden im Hintergrund geladen. Beim ersten Beitritt kann das einige Minuten dauern - bitte nicht abbrechen.';
+  $('note').style.opacity=stuck?1:0;
+},1000);
+var samples=[];
+function eta(done,total){
+  var now=Date.now();samples.push([now,done]);
+  while(samples.length>2&&now-samples[0][0]>12000)samples.shift();
+  var a=samples[0],b=samples[samples.length-1],dt=(b[0]-a[0])/1000,dn=b[1]-a[1],el=$('eta');
+  if(dt>=2&&dn>0&&done<total){
+    var rate=dn/dt,sec=Math.round((total-done)/rate),m=Math.floor(sec/60),r=sec%60;
+    el.textContent='noch ca. '+(m>0?m+' min ':'')+(r<10&&m>0?'0':'')+r+' s  ·  '+(rate>=10?Math.round(rate):rate.toFixed(1))+' Dateien/s';
+    el.style.opacity=1;
+  }
+}
+
+/* ================= Hinweise ================= */
+var TIPS=[
+ 'Betritt keine Sperrzone ohne gültige Freigabe.',
+ 'Melde Ausbrüche sofort dem nächsten Sicherheitsposten.',
+ 'Kein Augenkontakt mit SCP-173. Blinzle nie allein.',
+ 'Dienstkleidung ist jederzeit zu tragen. Namensschilder bleiben sichtbar.',
+ 'Gib niemals deine Zugangskarte weiter. Verlorene Karten sofort melden.',
+ 'Experimente an Objekten nur mit schriftlicher Genehmigung der Leitung.',
+ 'Im Notfall: Ruhe bewahren und den Evakuierungsrouten folgen.',
+ 'Die Foundation schützt die Menschheit. Du bist ein Teil davon.',
+ 'Halte E auf einer Kiste oder einem Schrank, um sie zu durchsuchen.',
+ 'Mit SHIFT + E trägst du Gegenstände, mit E hebst du sie auf.',
+ 'Im F4-Menü findest du alle Jobs und ihre Anforderungen.',
+ 'Wirst du durchsucht oder gefesselt: Ruhe bewahren und im Rollenspiel bleiben.'
+];
+if(theme==='halloween')TIPS=['Heute Nacht bleibt das Licht an. Kein Grund zur Sorge.','Etwas bewegt sich in den Gängen. Das ist sicher nur der Wind.','Kein Augenkontakt mit SCP-173. Blinzle nie allein.','Gib niemals deine Zugangskarte weiter.'].concat(TIPS.slice(0,3));
+if(theme==='winter')TIPS=['Frohe Feiertage von der Foundation. Der Dienst ruht trotzdem nie.','Warm anziehen: Die Heizung in Sektor C ist wieder ausgefallen.','Kein Augenkontakt mit SCP-173. Blinzle nie allein.','Gib niemals deine Zugangskarte weiter.'].concat(TIPS.slice(0,3));
+var ti=Math.floor(Math.random()*TIPS.length),tip=$('tip');
+function showTip(){tip.style.opacity=0;setTimeout(function(){tip.textContent=TIPS[ti++%TIPS.length];tip.style.opacity=1;},600);}
+showTip();setInterval(showTip,6500);
+
+/* ================= Musik ================= */
+var Music=(function(){
+  var M={},list=CFG.music||[],au=null,idx=0,vol=CFG.musicVolume,muted=false,userSet=false;
+  try{var sv=localStorage.getItem('nova_ld_vol');if(sv!==null&&sv!==''){vol=Math.max(0,Math.min(1,parseFloat(sv)));userSet=true;}
+      muted=localStorage.getItem('nova_ld_mute')==='1';}catch(e){}
+  if(!list.length)return M;
+  $('mp').style.display='block';
+  au=new Audio();au.preload='auto';
+  var PLAY='M7 4h4v16H7zM13 4h4v16h-4z',PAUSE='M8 5v14l11-7z';
+  function icon(p){$('mIcon').innerHTML='<path d="'+(p?PLAY:PAUSE)+'"/>';}
+  function apply(){au.volume=muted?0:vol;$('mv').value=Math.round(vol*100);
+    $('mVol').innerHTML=muted||vol===0?'<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" fill="none"/>':'<path d="M3 9v6h4l5 4V5L7 9zM15 8.5a5 5 0 010 7l1.4 1.4a7 7 0 000-9.8z"/>';}
+  function load(i){idx=(i+list.length)%list.length;au.src=list[idx].src;$('mtn').textContent=list[idx].title||('Titel '+(idx+1));}
+  function play(){var p=au.play();if(p&&p.catch)p.catch(function(){icon(false);});}
+  au.addEventListener('play',function(){icon(true);});
+  au.addEventListener('pause',function(){icon(false);});
+  au.addEventListener('ended',function(){load(idx+1);play();});
+  au.addEventListener('error',function(){if(list.length>1){load(idx+1);play();}});
+  $('mPlay').onclick=function(){if(au.paused)play();else au.pause();};
+  $('mNext').onclick=function(){load(idx+1);play();};
+  $('mMute').onclick=function(){muted=!muted;try{localStorage.setItem('nova_ld_mute',muted?'1':'0');}catch(e){}apply();};
+  $('mv').oninput=function(){vol=this.value/100;muted=false;userSet=true;try{localStorage.setItem('nova_ld_vol',vol);}catch(e){}apply();};
+  /* GMods eigene Musiklautstaerke als Startwert (nur wenn der Spieler hier noch nie etwas eingestellt hat) */
+  M.gmodVolume=function(v){v=parseFloat(v);if(!userSet&&v>=0&&v<=1){vol=v;apply();}};
+  var pausedByUser=false;
+  $('mPlay').addEventListener('click',function(){pausedByUser=au.paused;});
+  /* Browser blockieren Autoplay: beim ersten Klick/Tastendruck auf der Seite starten (ausser der Spieler hat selbst pausiert) */
+  function kick(e){if(e&&e.target&&$('mp').contains(e.target))return;if(au.paused&&!pausedByUser)play();}
+  ['click','keydown','touchstart','mousedown'].forEach(function(ev){document.addEventListener(ev,kick,true);});
+  load(Math.floor(Math.random()*list.length));apply();icon(false);play();
+  return M;
+})();
+
+/* ================= GMod-Callbacks ================= */
+var total=0,needed=0,simOn=true,sMap={'Starting Lua':'Lua wird gestartet','Sending client info':'Daten werden gesendet','Client info sent':'Daten gesendet','Mounting Addons':'Erweiterungen werden eingebunden','Workshop Complete':'Workshop vollständig','Retrieving server info':'Serverinfos werden abgerufen','Downloading Lua files':'Lua-Dateien werden geladen','Loading Lua':'Lua wird geladen'};
+function st(t){$('stat').textContent=t;}
+window.GameDetails=function(servername,serverurl,mapname,maxplayers,steamid,gamemode,volume){
+  if(Music.gmodVolume)Music.gmodVolume(volume);
+  if(!window.__sim)simOn=false;
+  $('kMap').textContent=(mapname||'-');$('kPl').textContent='max. '+maxplayers;$('kGm').textContent=(gamemode||'-');
+  $('srv').textContent=(servername&&servername.toLowerCase().indexOf(CFG.by.toLowerCase())<0)?servername:'';
+  st('Verbunden');
+};
+window.SetFilesTotal=function(t){total=parseInt(t)||0;if(!window.__sim)simOn=false;};
+window.SetFilesNeeded=function(n){
+  needed=parseInt(n)||0;
+  if(total>0){var done=Math.max(0,total-needed);setPct(8+(done/total)*72);st('Dateien '+done+' / '+total);eta(done,total);}
+};
+window.DownloadingFile=function(f){f=String(f||'').replace(/\\/g,'/');$('file').textContent=f;lastMove=Date.now();};
+var STAGE=[[/retrieving server info/i,3],[/sending client info/i,6],[/mounting addons/i,80],[/workshop complete/i,84],[/starting lua/i,90],[/client info sent/i,97]];
+window.SetStatusChanged=function(s){
+  s=String(s||'');var key=s.replace(/[.!\u2026\s]+$/,'');
+  st(sMap[key]||s);
+  for(var i=0;i<STAGE.length;i++)if(STAGE[i][0].test(s)){setPct(STAGE[i][1]);break;}
+  if(/client info sent/i.test(s)){$('eta').style.opacity=0;$('note').style.opacity=0;}
+};
+
+/* ================= Vorschau ausserhalb von Garry's Mod ================= */
+setTimeout(function(){
+  if(!simOn)return;window.__sim=true;
+  GameDetails('NovaGaming | SCP-RP','','rp_mg_site09',32,'STEAM_0:1:586138690','darkrp');
+  var n=0,files=['materials/nova/scp/173/body.vmt','models/nova/scp/173/scp_173.mdl','sound/scp/ambience_1.wav','lua/darkrp/jobs.lua','models/nova/props/keycard/keycard.mdl'];
+  SetFilesTotal(240);var left=240;
+  var t=setInterval(function(){left-=Math.floor(Math.random()*5)+2;if(left<0)left=0;SetFilesNeeded(left);DownloadingFile(files[n++%files.length]);
+    if(left===0){clearInterval(t);SetStatusChanged('Mounting Addons');setTimeout(function(){SetStatusChanged('Starting Lua');setTimeout(function(){SetStatusChanged('Client info sent');setPct(100);},1500);},1500);}
+  },260);
+},1200);
+})();
+</script></body></html>
