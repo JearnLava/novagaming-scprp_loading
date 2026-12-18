@@ -9,23 +9,23 @@ body.halloween{--r:#ff7a12;--r2:#ffa04a;--rg:255,122,18;--w:#fff1e0;--d:rgba(255
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--w);font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
 
 /* ============ Hintergrund: Bilder (leicht unscharf) ============ */
-#bgs{position:fixed;inset:0;overflow:hidden}
+#bgs{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden}
 .bgi{position:absolute;left:-4%;top:-4%;width:108%;height:108%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease;filter:blur(5px) brightness(.62) saturate(1.1);transform:scale(1.04)}
 .bgi.on{opacity:1;animation:kb 22s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.2%,-.8%)}}
 /* Ersatz, solange keine Bilder da sind */
-#fallback{position:absolute;inset:0;background:
+#fallback{position:absolute;left:0;top:0;right:0;bottom:0;background:
   radial-gradient(ellipse at 20% 15%,rgba(var(--rg),.20),transparent 55%),
   radial-gradient(ellipse at 85% 85%,rgba(var(--rg),.12),transparent 55%),
   linear-gradient(160deg,#0b0f15,#07090c 60%,#0a0d12);transition:opacity 1.8s}
-#shade{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(var(--bgr),.15) 0%,rgba(var(--bgr),.55) 65%,rgba(var(--bgr),.9) 100%)}
-#dust{position:fixed;inset:0;width:100%;height:100%}
+#shade{position:fixed;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 50%,rgba(var(--bgr),.15) 0%,rgba(var(--bgr),.55) 65%,rgba(var(--bgr),.9) 100%)}
+#dust{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
 
 /* ============ Glas ============ */
 .glass{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 1.2vh 4vh rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
 
 /* ============ Mitte ============ */
-#c{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6vh}
+#c{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6vh}
 #title{font-size:9.5vh;font-weight:200;letter-spacing:.35em;padding-left:.35em;line-height:1;text-shadow:0 .6vh 3vh rgba(0,0,0,.55)}
 #title b{font-weight:600;color:var(--r)}
 #by{margin-top:1.8vh;font-size:1.9vh;letter-spacing:.55em;padding-left:.55em;color:var(--d);text-transform:uppercase}
@@ -58,7 +58,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 #disc b{color:var(--w);font-weight:500}
 
 /* Musik-Player */
-#mp{position:fixed;right:3.4vh;bottom:4vh;width:30vh;border-radius:2vh;padding:1.5vh 2vh;display:none}
+#mp{position:fixed;left:3.4vh;top:13vh;width:30vh;border-radius:2vh;padding:1.5vh 2vh;display:none}
 #mt{font-size:1.25vh;letter-spacing:.14em;color:var(--w);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 #mt small{display:block;font-size:1.05vh;letter-spacing:.3em;color:var(--r2);margin-bottom:.5vh}
 #mc{display:flex;align-items:center;margin-top:1.2vh}
@@ -234,7 +234,9 @@ var Music=(function(){
   au.addEventListener('play',function(){icon(true);});
   au.addEventListener('pause',function(){icon(false);});
   au.addEventListener('ended',function(){load(idx+1);play();});
-  au.addEventListener('error',function(){if(list.length>1){load(idx+1);play();}});
+  var fails=0;
+  au.addEventListener('error',function(){fails++;if(fails<list.length){load(idx+1);play();}else{$('mtn').textContent='Musik nicht gefunden';}});
+  au.addEventListener('playing',function(){fails=0;});
   $('mPlay').onclick=function(){if(au.paused)play();else au.pause();};
   $('mNext').onclick=function(){load(idx+1);play();};
   $('mMute').onclick=function(){muted=!muted;try{localStorage.setItem('nova_ld_mute',muted?'1':'0');}catch(e){}apply();};
